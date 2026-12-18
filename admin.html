@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Kef Club admin</title>
+    <style>
+      body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; color: #1a1a1a; background: #fff; }
+      a { color: #2456d6; }
+      h2 { margin-top: 2.5rem; }
+      article { border: 1px solid #8a8a8a; border-radius: 6px; padding: 1rem; margin: 0.75rem 0; }
+      article p { margin: 0 0 0.25rem; }
+      .muted { opacity: 0.75; font-size: 0.9rem; }
+      .row { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
+      button { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 6px; border: 1px solid #8a8a8a; background: transparent; color: inherit; cursor: pointer; }
+      button.primary { background: #2456d6; border-color: #2456d6; color: #fff; }
+      button.danger { background: #b3261e; border-color: #b3261e; color: #fff; }
+      button:disabled { opacity: 0.5; cursor: default; }
+      #status { color: #b3261e; font-weight: 600; }
+      @media (prefers-color-scheme: dark) { body { color: #eee; background: #121212; } a { color: #8fb0ff; } #status { color: #ff8a80; } }
+    </style>
+  </head>
+  <body>
+    <h1>Kef Club admin</h1>
+    <p id="status" role="alert"></p>
+    <main id="main"><p>Loading…</p></main>
+
+    <script type="module">
+      // Version pinned on purpose: this page can ban people, so it should not pick up new code unseen.
+      import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/+esm';
+
+      // The publishable key is meant to be public. The database itself refuses every action
+      // below unless the signed-in account has is_admin set.
+      const supabase = createClient(
+        'https://zjfdnoewneqiqbpnuvdl.supabase.co',
+        'sb_publishable_K_XQip2Va9mSYNlNcEDT-w_D1PSegaj',
+      );
+
+      const main = document.getElementById('main');
+      const status = document.getElementById('status');
+
+      // Everything from the database goes in as text, never as HTML: names and report
+      // reasons are written by members.
+      function el(tag, text, className) {
+        const node = document.createElement(tag);
+        if (text) node.textContent = text;
+        if (className) node.className = className;
+        return node;
+      }
+
+      function button(label, className, action, confirmText) {
+        const b = el('button', label, className);
+        b.addEventListener('click', async () => {
+          if (confirmText && !confirm(confirmText)) return;
+          b.disabled = true;
+          status.textContent = '';
+          try {
+            const { error } = await action();
+            if (error) throw error;
+            await showPanel();
+          } catch (e) {
+            status.textContent = e.message ?? String(e);
+            b.disabled = false;
+          }
+        });
+        return b;
+      }
+
+      function showSignIn() {
+        const b = el('button', 'Sign in with Google', 'primary');
+        b.addEventListener('click', () =>
+          supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: { redirectTo: location.origin + location.pathname },
+          }),
+        );
+        main.replaceChildren(el('p', 'Sign in with the account that is an admin in the app.'), b);
+      }
+
+      async function showPanel() {
+        const [requests, reports] = await Promise.all([
+          supabase
+            .from('communities')
+            .select('id, name, requester:profiles!requested_by(name)')
+            .eq('status', 'pending')
+            .order('created_at'),
+          supabase
+            .from('reports')
+            .select(
+              'id, reason, reported_user_id, reporter:profiles!reporter_id(name), reported:profiles!reported_user_id(name), event:events(title)',
+            )
+            .order('created_at'),
+        ]);
+        if (requests.error || reports.error) {
+          status.textContent = (requests.error ?? reports.error).message;
+          return;
+        }
+
+        const out = [el('h2', `Community requests (${requests.data.length})`)];
+        if (!requests.data.length) out.push(el('p', 'Nothing waiting.', 'muted'));
+        for (const c of requests.data) {
+          const card = el('article');
+          const row = el('div', '', 'row');
+          row.append(
+            button('Approve', 'primary', () => supabase.rpc('approve_community', { cid: c.id })),
+            button(
+              'Reject',
+              '',
+              () => supabase.from('communities').delete().eq('id', c.id),
+              `Reject "${c.name}"? The request is deleted.`,
+            ),
+          );
+          card.append(
+            el('p', c.name),
+            el('p', `Requested by ${c.requester?.name ?? 'a deleted account'}`, 'muted'),
+            row,
+          );
+          out.push(card);
+        }
+
+        out.push(el('h2', `Reports (${reports.data.length})`));
+        if (!reports.data.length) out.push(el('p', 'Nothing waiting.', 'muted'));
+        for (const r of reports.data) {
+          const name = r.reported?.name ?? 'Unknown';
+          const card = el('article');
+          const row = el('div', '', 'row');
+          row.append(
+            button(
+              'Ban user',
+              'danger',
+              () => supabase.rpc('ban_user', { uid: r.reported_user_id }),
+              `Ban ${name}? They are removed from every community, their upcoming events are deleted, and they cannot join again.`,
+            ),
+            button('Dismiss', '', () => supabase.from('reports').delete().eq('id', r.id)),
+          );
+          card.append(
+            el('p', name + (r.event ? ` · event "${r.event.title}"` : '')),
+            el('p', r.reason),
+            el('p', `Reported by ${r.reporter?.name ?? 'a deleted account'}`, 'muted'),
+            row,
+          );
+          out.push(card);
+        }
+
+        const signOut = el('button', 'Sign out');
+        signOut.addEventListener('click', () => supabase.auth.signOut());
+        const foot = el('div', '', 'row');
+        foot.append(signOut);
+        out.push(foot);
+        main.replaceChildren(...out);
+      }
+
+      async function render(session) {
+        status.textContent = '';
+        if (!session) return showSignIn();
+        const { data, error } = await supabase
+          .from('profiles')
+          .select('is_admin')
+          .eq('id', session.user.id)
+          .maybeSingle();
+        if (error) return void (status.textContent = error.message);
+        if (!data?.is_admin) {
+          const signOut = el('button', 'Sign out');
+          signOut.addEventListener('click', () => supabase.auth.signOut());
+          main.replaceChildren(el('p', `${session.user.email} is not an admin account.`), signOut);
+          return;
+        }
+        await showPanel();
+      }
+
+      // setTimeout: Supabase warns against calling it again from inside this callback.
+      supabase.auth.onAuthStateChange((_event, session) => setTimeout(() => render(session), 0));
+    </script>
+  </body>
+</html>
