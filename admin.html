@@ -49,6 +49,9 @@
         return node;
       }
 
+      // Last names come back for the admin only.
+      const full = (p) => (p ? [p.name, p.last?.last_name].filter(Boolean).join(' ') : undefined);
+
       function button(label, className, action, confirmText) {
         const b = el('button', label, className);
         b.addEventListener('click', async () => {
@@ -82,13 +85,13 @@
         const [requests, reports] = await Promise.all([
           supabase
             .from('communities')
-            .select('id, name, requester:profiles!requested_by(name)')
+            .select('id, name, requester:profiles!requested_by(name, last:last_names(last_name))')
             .eq('status', 'pending')
             .order('created_at'),
           supabase
             .from('reports')
             .select(
-              'id, reason, reported_user_id, reporter:profiles!reporter_id(name), reported:profiles!reported_user_id(name), event:events(title)',
+              'id, reason, reported_user_id, reporter:profiles!reporter_id(name, last:last_names(last_name)), reported:profiles!reported_user_id(name, last:last_names(last_name)), event:events(title)',
             )
             .order('created_at'),
         ]);
@@ -113,7 +116,7 @@
           );
           card.append(
             el('p', c.name),
-            el('p', `Requested by ${c.requester?.name ?? 'a deleted account'}`, 'muted'),
+            el('p', `Requested by ${full(c.requester) ?? 'a deleted account'}`, 'muted'),
             row,
           );
           out.push(card);
@@ -122,7 +125,7 @@
         out.push(el('h2', `Reports (${reports.data.length})`));
         if (!reports.data.length) out.push(el('p', 'Nothing waiting.', 'muted'));
         for (const r of reports.data) {
-          const name = r.reported?.name ?? 'Unknown';
+          const name = full(r.reported) ?? 'Unknown';
           const card = el('article');
           const row = el('div', '', 'row');
           row.append(
@@ -137,7 +140,7 @@
           card.append(
             el('p', name + (r.event ? ` · event "${r.event.title}"` : '')),
             el('p', r.reason),
-            el('p', `Reported by ${r.reporter?.name ?? 'a deleted account'}`, 'muted'),
+            el('p', `Reported by ${full(r.reporter) ?? 'a deleted account'}`, 'muted'),
             row,
           );
           out.push(card);
