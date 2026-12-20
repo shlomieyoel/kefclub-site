@@ -1,0 +1,283 @@
+/* Shared by index, privacy and admin. Palette matches src/constants/theme.ts ("Club"). */
+
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url(fonts/frl-hebrew.woff2) format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0307-0308, U+0590-05FF, U+200C-2010, U+20AA, U+25CC, U+FB1D-FB4F;
+}
+@font-face {
+  font-family: "Frank Ruhl Libre";
+  src: url(fonts/frl-latin.woff2) format("woff2");
+  font-weight: 300 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --wall: #0f1715;
+  --pane: #17211e;
+  --line: #2b3835;
+  --edge: #66746f; /* control outlines: 3:1 on --wall */
+  --text: #efeae0;
+  --quiet: #a9b0a8;
+  --brass: #d4b06a;
+  --danger: #ff6b5e;
+  --gutter: clamp(1.25rem, 5vw, 4.5rem);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html { background: var(--wall); }
+
+body {
+  margin: 0;
+  font-family: "Frank Ruhl Libre", ui-serif, Georgia, serif;
+  font-size: 1.1875rem;
+  line-height: 1.6;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, p, ul, ol { margin: 0; }
+
+h1, h2 { font-weight: 400; line-height: 1.04; letter-spacing: -0.02em; text-wrap: balance; }
+
+a { color: var(--brass); text-underline-offset: 0.2em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; border-radius: 2px; }
+
+::selection { background: var(--brass); color: var(--wall); }
+
+/* ---------- top bar ---------- */
+
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.5rem var(--gutter);
+}
+.bar .mark { font-size: 1.375rem; font-weight: 500; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
+.bar a:not(.mark) { font-size: 1rem; }
+
+/* ---------- home: hero ---------- */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  isolation: isolate;
+}
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -2; }
+/* Keeps the headline readable over lit windows, and lets the facade sink into the page. */
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, var(--wall) 0%, rgb(15 23 21 / 0.86) 26%, transparent 58%),
+    linear-gradient(to bottom, rgb(15 23 21 / 0.45), transparent 16%);
+  pointer-events: none;
+}
+
+/* Where the windows spell the word. The script reads this box; the text itself only shows without WebGL. */
+.sign {
+  position: absolute;
+  z-index: -1;
+  top: 13svh;
+  right: var(--gutter);
+  width: min(58vw, 62rem);
+  height: 50svh;
+  display: grid;
+  place-items: center;
+  font-size: min(30vw, 44svh);
+  font-weight: 900;
+  line-height: 1;
+  color: var(--brass);
+  visibility: hidden;
+}
+.no-gl .sign { visibility: visible; }
+.no-gl .hero canvas { display: none; }
+
+.hero-copy { margin-top: auto; padding: 0 var(--gutter) clamp(2rem, 6svh, 4.5rem); max-width: 76rem; }
+.hero-copy h1 { font-size: clamp(2.25rem, 4.3vw, 4rem); }
+.hero-copy p { margin-top: 1.5rem; color: var(--quiet); max-width: 34rem; }
+.hero-copy span[lang="he"] { color: var(--brass); font-weight: 700; }
+
+/* ---------- home: sections ---------- */
+
+.band { padding: clamp(4.5rem, 12vw, 10rem) var(--gutter) 0; }
+.band > h2 { font-size: clamp(2rem, 4.2vw, 3.75rem); max-width: 32ch; }
+
+/* The way in really is a sequence, so it is numbered: alef, bet, gimel. */
+.steps {
+  list-style: none;
+  padding: 0;
+  margin-top: clamp(2.5rem, 6vw, 5rem);
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  row-gap: 3.5rem;
+  column-gap: 1.5rem;
+}
+.steps li { grid-column: span 4; border-top: 1px solid var(--line); padding-top: 1.5rem; }
+.steps .num { display: block; font-size: clamp(6rem, 14vw, 13rem); font-weight: 900; line-height: 0.9; color: var(--brass); }
+.steps h3 { margin-top: 1.25rem; font-size: 1.625rem; font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
+.steps p { margin-top: 0.6rem; color: var(--quiet); max-width: 30ch; }
+
+.posts { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 1.5rem; align-items: start; }
+.posts > h2 { grid-column: 1 / span 4; font-size: clamp(2rem, 4.2vw, 3.75rem); }
+.posts > h2 + p { grid-column: 1 / span 4; grid-row: 2; margin-top: 1.25rem; color: var(--quiet); max-width: 30ch; }
+.posts ul { grid-column: 6 / -1; grid-row: 1 / span 3; list-style: none; padding: 0; }
+.posts li {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 1.1rem 0;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(1.5rem, 3.1vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+}
+.posts li small { margin-left: auto; font-size: 1.125rem; letter-spacing: 0; color: var(--brass); white-space: nowrap; }
+/* One window per plan, with the hero's mullion and transom. A posted plan is a light on. */
+.posts li::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.72em;
+  background:
+    linear-gradient(90deg, transparent 46%, var(--wall) 46% 54%, transparent 54%),
+    linear-gradient(transparent 30%, var(--wall) 30% 36%, transparent 36%);
+  background-color: var(--brass);
+  box-shadow: 0 0 1.25rem rgb(212 176 106 / 0.55);
+  transition: background-color 0.5s, box-shadow 0.5s;
+}
+/* windows.js holds them dark until the list scrolls in, then they come on down the list. */
+.posts ul.wait li::before { background-color: var(--pane); box-shadow: none; }
+.posts li:nth-child(2)::before { transition-delay: 0.22s; }
+.posts li:nth-child(3)::before { transition-delay: 0.44s; }
+.posts li:nth-child(4)::before { transition-delay: 0.66s; }
+.posts li:nth-child(5)::before { transition-delay: 0.88s; }
+
+.rules > p { margin-top: 1.25rem; color: var(--quiet); max-width: 34rem; }
+.rules > .fine { margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); max-width: none; font-size: 1rem; }
+
+.close { padding-bottom: clamp(3rem, 7vw, 6rem); }
+.close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 1.5rem; align-items: end; }
+.close p { max-width: 34rem; color: var(--quiet); }
+
+/* The page ends back on the street: four floors of dark windows and one that is lit. */
+.street {
+  position: relative;
+  height: 112px;
+  background:
+    linear-gradient(90deg, var(--wall) 4px, transparent 4px 9.5px, var(--wall) 9.5px 10.5px, transparent 10.5px 16px, var(--wall) 16px) 0 0 / 20px 28px,
+    linear-gradient(var(--wall) 4px, transparent 4px 10px, var(--wall) 10px 11px, transparent 11px 24px, var(--wall) 24px) 0 0 / 20px 28px;
+  background-color: var(--pane);
+  -webkit-mask-image: linear-gradient(transparent, #000 60%);
+  mask-image: linear-gradient(transparent, #000 60%);
+}
+.street::after {
+  content: "";
+  position: absolute;
+  top: 60px;
+  left: calc(62vw + 4px);
+  left: calc(round(down, 62vw, 20px) + 4px);
+  width: 12px;
+  height: 20px;
+  background:
+    linear-gradient(90deg, transparent 5.5px, var(--wall) 5.5px 6.5px, transparent 6.5px),
+    linear-gradient(transparent 6px, var(--wall) 6px 7px, transparent 7px);
+  background-color: var(--brass);
+  box-shadow: 0 0 1.5rem rgb(212 176 106 / 0.6);
+}
+
+footer { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; padding: 1.5rem var(--gutter) 2.5rem; border-top: 1px solid var(--line); font-size: 1rem; }
+footer span { margin-right: auto; color: var(--quiet); }
+
+/* ---------- privacy and admin ---------- */
+
+.doc { padding: clamp(2rem, 7vw, 6rem) var(--gutter) clamp(4rem, 10vw, 8rem); }
+.doc > h1 { font-size: clamp(2.5rem, 5.4vw, 5rem); letter-spacing: -0.03em; }
+.doc > h1 + p { margin-top: 1rem; color: var(--quiet); }
+.doc .lede { margin-top: 2.5rem; max-width: 38rem; font-size: 1.375rem; line-height: 1.45; }
+
+.doc section {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 7fr);
+  column-gap: 3rem;
+  margin-top: 3.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.doc section h2 { font-size: 1.75rem; line-height: 1.15; letter-spacing: -0.01em; }
+.doc section > :not(h2) { grid-column: 2; max-width: 38rem; }
+.doc section p + p, .doc section ul + p, .doc section p + ul { margin-top: 1rem; }
+.doc ul { padding-left: 1.1rem; }
+.doc li + li { margin-top: 0.6rem; }
+.doc li::marker { color: var(--brass); }
+.doc strong { font-weight: 700; }
+
+.admin { max-width: 52rem; }
+.admin > h1 { font-size: clamp(2.25rem, 5vw, 3.75rem); }
+.admin h2 { margin-top: 3.5rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--brass); font-size: 1.75rem; letter-spacing: -0.01em; }
+.admin main > p, .admin main > button { margin-top: 1rem; }
+.admin article { padding: 1.25rem 0; border-bottom: 1px solid var(--line); }
+.admin article p:first-child { font-size: 1.375rem; line-height: 1.3; }
+.admin article p { margin-top: 0.25rem; overflow-wrap: anywhere; }
+.muted { color: var(--quiet); font-size: 1rem; }
+.row { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
+#status { margin-top: 1rem; color: var(--danger); font-weight: 700; }
+#status:empty { display: none; }
+
+button {
+  font: inherit;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 0 1.25rem;
+  border-radius: 4px;
+  border: 1px solid var(--edge);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+button:hover:not(:disabled) { border-color: var(--text); }
+button.primary { background: var(--brass); border-color: var(--brass); color: var(--wall); }
+button.primary:hover:not(:disabled) { background: #e3c284; border-color: #e3c284; }
+button.danger { background: var(--danger); border-color: var(--danger); color: var(--wall); }
+button.danger:hover:not(:disabled) { background: #ff8a80; border-color: #ff8a80; }
+button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- small screens ---------- */
+
+@media (max-width: 800px) {
+  body { font-size: 1.125rem; }
+  .sign { top: 13svh; left: var(--gutter); right: var(--gutter); width: auto; height: 44svh; font-size: min(40vw, 36svh); }
+  .hero::after { background: linear-gradient(to top, var(--wall) 0%, rgb(15 23 21 / 0.9) 32%, transparent 60%), linear-gradient(to bottom, rgb(15 23 21 / 0.45), transparent 14%); }
+  .steps li { grid-column: 1 / -1; }
+  .close { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+  .bar a:not(.mark) { display: none; } /* it sat on the lit windows; the footer has it */
+  .steps li { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: 1rem; }
+  .steps .num { grid-row: span 2; font-size: 4.5rem; }
+  .steps h3 { margin-top: 0.4rem; }
+  .posts > h2, .posts > h2 + p, .posts ul { grid-column: 1 / -1; grid-row: auto; }
+  .posts ul { margin-top: 2rem; }
+  .posts li { flex-wrap: wrap; row-gap: 0.15rem; }
+  .doc section { grid-template-columns: minmax(0, 1fr); }
+  .doc section > :not(h2) { grid-column: 1; }
+  .doc section h2 { margin-bottom: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}

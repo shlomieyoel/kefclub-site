@@ -5,26 +5,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex" />
     <title>Kef Club admin</title>
-    <style>
-      body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; color: #1a1a1a; background: #fff; }
-      a { color: #2456d6; }
-      h2 { margin-top: 2.5rem; }
-      article { border: 1px solid #8a8a8a; border-radius: 6px; padding: 1rem; margin: 0.75rem 0; }
-      article p { margin: 0 0 0.25rem; }
-      .muted { opacity: 0.75; font-size: 0.9rem; }
-      .row { display: flex; gap: 0.5rem; margin-top: 0.75rem; flex-wrap: wrap; }
-      button { font: inherit; min-height: 44px; padding: 0 1rem; border-radius: 6px; border: 1px solid #8a8a8a; background: transparent; color: inherit; cursor: pointer; }
-      button.primary { background: #2456d6; border-color: #2456d6; color: #fff; }
-      button.danger { background: #b3261e; border-color: #b3261e; color: #fff; }
-      button:disabled { opacity: 0.5; cursor: default; }
-      #status { color: #b3261e; font-weight: 600; }
-      @media (prefers-color-scheme: dark) { body { color: #eee; background: #121212; } a { color: #8fb0ff; } #status { color: #ff8a80; } }
-    </style>
+    <meta name="theme-color" content="#0f1715" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f1715'/%3E%3Cpath fill='%23d4b06a' d='M8 4h7v7H8zm9 0h7v7h-7zM8 13h7v15H8zm9 0h7v15h-7z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Kef Club admin</h1>
-    <p id="status" role="alert"></p>
-    <main id="main"><p>Loading…</p></main>
+    <nav class="bar">
+      <a class="mark" href="./">Kef Club</a>
+    </nav>
+    <div class="doc admin">
+      <h1>Admin</h1>
+      <p id="status" role="alert"></p>
+      <main id="main"><p>Loading…</p></main>
+    </div>
 
     <script type="module">
       // Version pinned on purpose: this page can ban people, so it should not pick up new code unseen.

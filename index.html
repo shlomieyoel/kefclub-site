@@ -5,26 +5,79 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Kef Club</title>
     <meta name="description" content="Invite-only events for Jewish singles, neighborhood by neighborhood." />
-    <style>
-      body { font-family: system-ui, sans-serif; line-height: 1.6; max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; color: #1a1a1a; background: #fff; }
-      a { color: #2456d6; }
-      footer { margin-top: 3rem; font-size: 0.9rem; }
-      @media (prefers-color-scheme: dark) { body { color: #eee; background: #121212; } a { color: #8fb0ff; } }
-    </style>
+    <meta name="theme-color" content="#0f1715" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f1715'/%3E%3Cpath fill='%23d4b06a' d='M8 4h7v7H8zm9 0h7v7h-7zM8 13h7v15H8zm9 0h7v15h-7z'/%3E%3C/svg%3E" />
+    <link rel="preload" href="fonts/frl-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/frl-hebrew.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <h1>Kef Club</h1>
-    <p>
-      Kef Club is an invite-only app for Jewish singles. Each neighborhood has its own community,
-      and you can only join one when a member invites you.
-    </p>
-    <p>
-      Members post things they want to do, like a movie night or a Shabbat meal, and other members
-      join. Events can be for everyone, men only or women only. "Kef" is Hebrew slang for fun.
-    </p>
-    <p>The app is for adults aged 18 and over. It is coming to iPhone and Android.</p>
+    <header class="hero">
+      <canvas aria-hidden="true"></canvas>
+      <div class="sign" lang="he" dir="rtl" aria-hidden="true">כיף</div>
+      <nav class="bar">
+        <a class="mark" href="./">Kef Club</a>
+        <a href="mailto:hello@kefclub.com">hello@kefclub.com</a>
+      </nav>
+      <div class="hero-copy">
+        <h1>Invite-only events for Jewish singles, neighborhood by neighborhood.</h1>
+        <p><span lang="he" dir="rtl">כיף</span>, said “kef”, is Hebrew slang for fun. The lights are on because somebody is having people over.</p>
+      </div>
+    </header>
+
+    <main>
+      <section class="band">
+        <h2>The only way in is through someone you know.</h2>
+        <ol class="steps">
+          <li>
+            <span class="num" lang="he" aria-hidden="true">א</span>
+            <h3>A member invites you</h3>
+            <p>There is no open sign-up. Everyone in a community was brought in by someone already there.</p>
+          </li>
+          <li>
+            <span class="num" lang="he" aria-hidden="true">ב</span>
+            <h3>You join your neighborhood</h3>
+            <p>Each neighborhood has its own community. What gets posted there is seen by its members and nobody else.</p>
+          </li>
+          <li>
+            <span class="num" lang="he" aria-hidden="true">ג</span>
+            <h3>Someone posts a plan, and you’re in</h3>
+            <p>Members post things they want to do. Other members join. That is the whole app.</p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="band posts">
+        <h2>Things members post</h2>
+        <p>Examples, not a schedule. A plan can be for everyone, men only or women only.</p>
+        <ul>
+          <li>Movie night <small>Everyone</small></li>
+          <li>Shabbat meal <small>Everyone</small></li>
+          <li>Basketball in the park <small>Men only</small></li>
+          <li>Challah baking <small>Women only</small></li>
+          <li>Sunday morning hike <small>Everyone</small></li>
+        </ul>
+      </section>
+
+      <section class="band rules">
+        <h2>Addresses stay with the guests.</h2>
+        <p>A host can add an exact address that only the people going can see.</p>
+        <p class="fine">Kef Club is for people aged 18 and over. There are no ads and no tracking: the app does not collect your location, your contacts or any payment details.</p>
+      </section>
+
+      <section class="band close">
+        <h2>Know someone who is already a member? Ask them for an invite.</h2>
+        <p>Kef Club is coming to iPhone and Android. For anything else, write to <a href="mailto:hello@kefclub.com">hello@kefclub.com</a>.</p>
+      </section>
+      <div class="street" aria-hidden="true"></div>
+    </main>
+
     <footer>
-      <a href="privacy.html">Privacy policy</a> · <a href="mailto:hello@kefclub.com">hello@kefclub.com</a>
+      <span>Kef Club</span>
+      <a href="privacy.html">Privacy policy</a>
+      <a href="mailto:hello@kefclub.com">hello@kefclub.com</a>
     </footer>
+
+    <script type="module" src="windows.js"></script>
   </body>
 </html>
