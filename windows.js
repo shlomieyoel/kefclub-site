@@ -8,13 +8,16 @@ let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A software renderer would run this shader on the CPU; those devices get the plain word instead.
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
 
-// The windows beside the posted plans come on when the list scrolls in, and go dark again
-// when you scroll back up above it (style.css, .wait). Below the list they stay lit.
+// The windows beside the posted plans come on when the top of the list rises into the upper part
+// of the screen, and go dark when it drops back out of it (style.css, .wait). The switch is that
+// high so the whole list is on screen for both.
+// shortcut: on a window taller than about 1700px the page ends before the list gets that high,
+// so they never light; compute the line from the page height if that ever matters. Once you are past the list they stay lit.
 const plans = document.querySelector('.posts ul');
 plans.classList.add('wait');
 new IntersectionObserver(([e]) => {
-  plans.classList.toggle('wait', e.intersectionRatio < 0.4 && e.boundingClientRect.top > 0);
-}, { threshold: 0.4 }).observe(plans);
+  plans.classList.toggle('wait', !e.isIntersecting && e.boundingClientRect.top > 0);
+}, { rootMargin: '0px 0px -62% 0px' }).observe(plans);
 
 const FRAG = `
 precision highp float;

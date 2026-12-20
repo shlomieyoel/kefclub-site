@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex" />
     <title>Kef Club admin</title>
     <meta name="theme-color" content="#0f1715" />
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230f1715'/%3E%3Cpath fill='%23d4b06a' d='M8 4h7v7H8zm9 0h7v7h-7zM8 13h7v15H8zm9 0h7v15h-7z'/%3E%3C/svg%3E" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3CclipPath id='a'%3E%3Ccircle cx='37' cy='50' r='25'/%3E%3C/clipPath%3E%3Crect width='100' height='100' fill='%230f1715'/%3E%3Ccircle cx='37' cy='50' r='25' fill='%23efeae0'/%3E%3Ccircle cx='63' cy='50' r='25' fill='%234f6a61'/%3E%3Ccircle cx='63' cy='50' r='25' fill='%23d4b06a' clip-path='url(%23a)'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
@@ -75,10 +75,10 @@
       }
 
       async function showPanel() {
-        const [requests, reports] = await Promise.all([
+        const [requests, reports, hoods] = await Promise.all([
           supabase
             .from('communities')
-            .select('id, name, requester:profiles!requested_by(name, last:last_names(last_name))')
+            .select('id, name, area, requester:profiles!requested_by(name, last:last_names(last_name))')
             .eq('status', 'pending')
             .order('created_at'),
           supabase
@@ -87,13 +87,19 @@
               'id, reason, reported_user_id, reporter:profiles!reporter_id(name, last:last_names(last_name)), reported:profiles!reported_user_id(name, last:last_names(last_name)), event:events(title)',
             )
             .order('created_at'),
+          supabase
+            .from('communities')
+            .select('id, name, memberships(count)')
+            .eq('kind', 'neighborhood')
+            .eq('status', 'approved')
+            .order('name'),
         ]);
-        if (requests.error || reports.error) {
-          status.textContent = (requests.error ?? reports.error).message;
+        if (requests.error || reports.error || hoods.error) {
+          status.textContent = (requests.error ?? reports.error ?? hoods.error).message;
           return;
         }
 
-        const out = [el('h2', `Community requests (${requests.data.length})`)];
+        const out = [el('h2', `Neighborhood requests (${requests.data.length})`)];
         if (!requests.data.length) out.push(el('p', 'Nothing waiting.', 'muted'));
         for (const c of requests.data) {
           const card = el('article');
@@ -108,10 +114,28 @@
             ),
           );
           card.append(
-            el('p', c.name),
+            el('p', c.area ? `${c.name} · ${c.area}` : c.name),
             el('p', `Requested by ${full(c.requester) ?? 'a deleted account'}`, 'muted'),
             row,
           );
+          out.push(card);
+        }
+
+        const empty = hoods.data.filter((n) => !n.memberships[0]?.count);
+        out.push(el('h2', `Empty neighborhoods (${empty.length})`));
+        if (!empty.length) out.push(el('p', 'None.', 'muted'));
+        for (const n of empty) {
+          const card = el('article');
+          const row = el('div', '', 'row');
+          row.append(
+            button(
+              'Delete',
+              'danger',
+              () => supabase.rpc('delete_empty_neighborhood', { cid: n.id }),
+              `Delete "${n.name}"? The neighborhood is removed for good.`,
+            ),
+          );
+          card.append(el('p', n.name), el('p', 'No members', 'muted'), row);
           out.push(card);
         }
 

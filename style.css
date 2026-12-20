@@ -62,7 +62,7 @@ a:hover { text-decoration-thickness: 2px; }
   padding: 1.5rem var(--gutter);
 }
 .bar .mark { font-size: 1.375rem; font-weight: 500; color: var(--text); text-decoration: none; letter-spacing: -0.01em; }
-.bar a:not(.mark) { font-size: 1rem; }
+.bar a:not(.mark) { font-size: 1rem; padding: 0.6rem 0; }
 
 /* ---------- home: hero ---------- */
 
@@ -172,9 +172,6 @@ a:hover { text-decoration-thickness: 2px; }
 .posts ul.wait li:nth-child(4)::before { transition-delay: 0.22s; }
 .posts ul.wait li:nth-child(5)::before { transition-delay: 0s; }
 
-.rules > p { margin-top: 1.25rem; color: var(--quiet); max-width: 34rem; }
-.rules > .fine { margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); max-width: none; font-size: 1rem; }
-
 .close { padding-bottom: clamp(3rem, 7vw, 6rem); }
 .close { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); column-gap: 1.5rem; align-items: end; }
 .close p { max-width: 34rem; color: var(--quiet); }
@@ -271,7 +268,6 @@ button:disabled { opacity: 0.5; cursor: default; }
   .hero::after { background: linear-gradient(to top, var(--wall) 0%, rgb(15 23 21 / 0.9) 32%, transparent 60%), linear-gradient(to bottom, rgb(15 23 21 / 0.45), transparent 14%); }
   .steps li { grid-column: 1 / -1; }
   .close { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
-  .bar a:not(.mark) { display: none; } /* it sat on the lit windows; the footer has it */
   .steps li { display: grid; grid-template-columns: 4.5rem 1fr; column-gap: 1rem; }
   .steps .num { grid-row: span 2; font-size: 4.5rem; }
   .steps h3 { margin-top: 0.4rem; }
