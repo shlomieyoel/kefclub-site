@@ -166,6 +166,11 @@ a:hover { text-decoration-thickness: 2px; }
 .posts li:nth-child(3)::before { transition-delay: 0.44s; }
 .posts li:nth-child(4)::before { transition-delay: 0.66s; }
 .posts li:nth-child(5)::before { transition-delay: 0.88s; }
+/* Scrolling back up is the same thing run backwards: the last one on is the first one off. */
+.posts ul.wait li:nth-child(1)::before { transition-delay: 0.88s; }
+.posts ul.wait li:nth-child(2)::before { transition-delay: 0.66s; }
+.posts ul.wait li:nth-child(4)::before { transition-delay: 0.22s; }
+.posts ul.wait li:nth-child(5)::before { transition-delay: 0s; }
 
 .rules > p { margin-top: 1.25rem; color: var(--quiet); max-width: 34rem; }
 .rules > .fine { margin-top: clamp(2.5rem, 6vw, 5rem); padding-top: 1.5rem; border-top: 1px solid var(--line); max-width: none; font-size: 1rem; }

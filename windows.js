@@ -8,11 +8,12 @@ let still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 // A software renderer would run this shader on the CPU; those devices get the plain word instead.
 const gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: true });
 
-// The windows beside the posted plans stay dark until the list scrolls in (style.css, .wait).
+// The windows beside the posted plans come on when the list scrolls in, and go dark again
+// when you scroll back up above it (style.css, .wait). Below the list they stay lit.
 const plans = document.querySelector('.posts ul');
 plans.classList.add('wait');
-new IntersectionObserver(([e], io) => {
-  if (e.isIntersecting) { plans.classList.remove('wait'); io.disconnect(); }
+new IntersectionObserver(([e]) => {
+  plans.classList.toggle('wait', e.intersectionRatio < 0.4 && e.boundingClientRect.top > 0);
 }, { threshold: 0.4 }).observe(plans);
 
 const FRAG = `
@@ -44,6 +45,9 @@ void main() {
 
   float lit = max(word, max(home, near));
 
+  // Over the word itself the party notices you: its windows flare, and a ripple runs out from the pointer.
+  float hover = smoothstep(8.0, 0.0, length(d)) * word;
+
   // Pane with a mullion and a transom bar.
   vec2 px = uGrid / uRes;
   vec2 a = abs(f - 0.5);
@@ -54,6 +58,7 @@ void main() {
   vec3 dark = vec3(0.095, 0.138, 0.126);
   vec3 warm = mix(vec3(0.83, 0.69, 0.42), vec3(0.97, 0.84, 0.60), r);
   warm *= (0.82 + 0.18 * f.y) * (1.0 - 0.05 * sin(uTime * 2.3 + r * 50.0));
+  warm = mix(warm, vec3(1.0, 0.96, 0.84), hover * 0.7) * (1.0 + hover * (0.3 + 0.3 * sin(length(d) * 1.5 - uTime * 6.0)));
 
   vec3 col = mix(wall, mix(dark, warm, lit), pane);
   // Light spilling onto the wall around the word.
