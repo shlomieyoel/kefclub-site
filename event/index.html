@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>You're invited · Kef Club</title>
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#0f1715" />
+    <meta property="og:title" content="You're invited to an event on Kef Club" />
+    <meta property="og:description" content="Events for Jewish singles in your neighborhood." />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3CclipPath id='a'%3E%3Ccircle cx='37' cy='50' r='25'/%3E%3C/clipPath%3E%3Crect width='100' height='100' fill='%230f1715'/%3E%3Ccircle cx='37' cy='50' r='25' fill='%23efeae0'/%3E%3Ccircle cx='63' cy='50' r='25' fill='%234f6a61'/%3E%3Ccircle cx='63' cy='50' r='25' fill='%23d4b06a' clip-path='url(%23a)'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body>
+    <nav class="bar">
+      <a class="mark" href="../">Kef Club</a>
+    </nav>
+    <main class="doc">
+      <h1>You're invited</h1>
+      <p id="intro">Open the event to see the details and say you're in.</p>
+      <div class="stores">
+        <a id="get" class="primary" hidden>Get the app</a>
+        <a id="open" hidden>I have the app</a>
+        <a id="web" href="../app/">Open in the browser</a>
+      </div>
+      <p id="again" class="muted" hidden style="margin-top: 1.75rem">
+        If the event doesn't open after you sign in, tap the link you were sent again.
+      </p>
+    </main>
+    <script>
+      // The address of a shared event. A phone with the app never loads this page: the link opens
+      // the app (.well-known). Everyone else gets the app from here, and the event goes with them:
+      // through Google Play's referrer, or the iPhone's clipboard (src/lib/share.ts reads both).
+
+      // Set to true once the app is public on Google Play; until then its page there is a 404.
+      const PLAY_LIVE = false;
+
+      const $ = (id) => document.getElementById(id);
+      const id = new URLSearchParams(location.search).get('id') ?? '';
+      const android = /Android/.test(navigator.userAgent);
+      // An iPad calls itself a Mac, but a Mac has no touch screen.
+      const ios = /iPhone|iPad|iPod/.test(navigator.userAgent)
+        || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+      if (!/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id)) {
+        location.replace('../');
+      } else if (!android && !ios) {
+        location.replace('../app/event/' + id);
+      } else {
+        $('web').href = '../app/event/' + id;
+        $('open').href = 'kefclub://event/' + id;
+        if (ios || PLAY_LIVE) {
+          $('intro').textContent = 'Get the app, sign in, and it takes you to the event.';
+          for (const key of ['get', 'open', 'again']) $(key).hidden = false;
+        }
+        $('get').href = ios
+          ? 'https://apps.apple.com/app/id6850021515'
+          : 'https://play.google.com/store/apps/details?id=com.kefclub.app&referrer=' + encodeURIComponent('/event/' + id);
+        if (ios) $('get').onclick = async (e) => {
+          e.preventDefault();
+          const link = 'https://kefclub.com/event/?id=' + id;
+          // As a web address, not plain text: the app only looks when an address was copied.
+          try {
+            await navigator.clipboard.write([new ClipboardItem({
+              'text/uri-list': new Blob([link], { type: 'text/uri-list' }),
+              'text/plain': new Blob([link], { type: 'text/plain' }),
+            })]);
+          } catch {} // the store matters more; the page says to tap the link again
+          location.href = $('get').href;
+        };
+      }
+    </script>
+  </body>
+</html>

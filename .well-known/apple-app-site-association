@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["RM642KXK55.com.kefclub.app"],
+        "components": [{ "/": "/event/*" }]
+      }
+    ]
+  }
+}
